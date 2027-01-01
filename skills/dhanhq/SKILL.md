@@ -74,6 +74,23 @@ dhan, dhan_context = get_client()
 7. Never hardcode credentials in generated code.
 8. Ask for confirmation before `modify_order`, `cancel_order`, `kill_switch`, or any multi-leg live execution.
 
+### When a preview changes
+
+Confirm the final preview before placing, modifying or cancelling an order.
+A request for a quote, margin estimate or preview alone does not authorize
+an order. If the user withdraws approval, stop.
+
+If the action, target order, resolved instrument, exchange segment, side,
+quantity, product, order type, limit or trigger price, validity, or any leg
+changes, show the revised preview and ask again. A reply to an older preview
+does not carry over, even if the original values are restored. If a user
+condition expires or a required check fails, stop and resolve it before
+asking for fresh confirmation.
+
+For example, after the user confirms 10 units, changing to 15 and back to
+10 still requires a new confirmation. A repeated reply to the first preview
+does not authorize a second submission.
+
 ## Access Checks Before Live Use
 
 Before using the account for live work, verify:
