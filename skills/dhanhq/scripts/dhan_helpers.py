@@ -210,8 +210,22 @@ def preview_order(
     *,
     price: float = 0.0,
     trading_symbol: str | None = None,
+    should_slice: bool | None = None,
 ) -> str:
-    """Build a human-readable order preview for confirmation."""
+    """Build a human-readable order preview for confirmation.
+
+    Pass the same should_slice value as place_order, or True when
+    previewing place_slice_order. Omit it to keep the original format.
+    This describes the request, not the number of resulting orders.
+
+    >>> args = ("TEST", "TEST", "BUY", 10, "LIMIT", "TEST")
+    >>> "Slicing:" in preview_order(*args, price=5)
+    False
+    >>> "Slicing:      Requested" in preview_order(*args, price=5, should_slice=True)
+    True
+    >>> "Slicing:      Not requested" in preview_order(*args, price=5, should_slice=False)
+    True
+    """
 
     notional = price * quantity if price else 0
     lines = [
@@ -224,6 +238,8 @@ def preview_order(
         f"Product Type: {product_type}",
         f"Price:        {'MARKET / MPP' if order_type == 'MARKET' else f'Rs. {price:,.2f}'}",
     ]
+    if should_slice is not None:
+        lines.append(f"Slicing:      {'Requested' if should_slice else 'Not requested'}")
     if notional:
         lines.append(f"Notional:     Rs. {notional:,.2f}")
     if notional > 50000:
